@@ -27,16 +27,17 @@ class RodtepClaim(Document):
 			self.journal_entry_ref = ''
 
 def exp_je_data(company):
-	list_of_je = frappe.db.sql(f"""
-		SELECT rcm.je_no , rd.journal_entry_ref
-		From `tabRodtep Details` as rcm
-		Join `tabRodtep Claim` as rd
-		Where rd.company='{company}' and rd.docstatus !=2 
-	""",as_list=True)
+	list_of_je = frappe.db.sql("""
+		SELECT rcm.je_no, rd.journal_entry_ref
+		FROM `tabRodtep Details` AS rcm
+		JOIN `tabRodtep Claim` AS rd ON rcm.parent = rd.name
+		WHERE rd.company = %(company)s AND rd.docstatus != 2
+	""", {"company": company}, as_list=True)
 	je = []
 	for row in list_of_je:
 		for d in row:
-			je.append(str(d))
+			if d:
+				je.append(d)
 	return je
 
 
@@ -45,18 +46,19 @@ def journal_entry_list(start_date,end_date,company):
 	list_of_je = exp_je_data(company)
 	conditions = ""
 	if list_of_je:
-		conditions = " and je.name NOT IN {} ".format(
-				"(" + ", ".join([f'"{l}"' for l in list_of_je]) + ")")
+		conditions = " and je.name NOT IN %(exclude)s "
 	r_start_date = start_date
 	r_end_date = end_date
 
 	args = {
 		'r_start_date':r_start_date,
 		'r_end_date': r_end_date,
+		'company': company,
+		'exclude': tuple(list_of_je),
 		
 	}
 	
-	je_data = frappe.db.sql(f""" 
+	je_data = frappe.db.sql(f"""
 		select je.name as je_no, jea.debit_in_account_currency as debit_amount , je.cheque_date, je.cheque_no, si.shipping_bill_number as shipping_bill_no, c.meis_receivable_account as account,je.company
 
 		from `tabJournal Entry` as je
@@ -64,11 +66,11 @@ def journal_entry_list(start_date,end_date,company):
 		Left JOIN `tabSales Invoice` as si ON si.name = je.cheque_no
 		LEFT JOIN `tabCompany` as c ON c.name = je.company
 
-		where je.voucher_type = "RODTEP Entry" 
+		where je.voucher_type = 'RODTEP Entry' 
 		and je.posting_date >= %(r_start_date)s 
 		and je.posting_date <= %(r_end_date)s
 		and jea.debit_in_account_currency > 0
-		and je.docstatus < 2 and je.company='{company}'
+		and je.docstatus < 2 and je.company = %(company)s
 		{conditions}
 	""",args,as_dict=1)
 	return je_data

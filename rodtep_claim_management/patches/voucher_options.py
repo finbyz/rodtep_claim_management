@@ -1,15 +1,26 @@
 import frappe
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
-def execute():
-    create_custom_field()
 
-def create_custom_field():
-   if frappe.db.exists("Property Setter", {"doc_type": "Journal Entry", "property": "options"}) :
-       doc=frappe.get_doc("Property Setter","Journal Entry-voucher_type-options")
-       if "RODTEP Entry" not in doc.value:
-           doc.value+="\nRODTEP Entry"
-   else:
-       data=frappe.db.get_value("DocField", {"fieldname":"voucher_type","fieldtype":"Select"},['options'])
-       if "RODTEP Entry" not in data:
-           data+="\nRODTEP Entry"
-       make_property_setter("Journal Entry","voucher_type","options",data)
+VOUCHER_TYPES = ("RODTEP Entry", "Duty Drawback Entry")
+
+
+def execute():
+	add_voucher_types()
+
+
+def add_voucher_types():
+	"""Add the app's Journal Entry voucher types to the voucher_type select options."""
+	meta = frappe.get_meta("Journal Entry")
+	options = (meta.get_field("voucher_type").options or "").split("\n")
+	missing = [v for v in VOUCHER_TYPES if v not in options]
+	if not missing:
+		return
+	make_property_setter(
+		"Journal Entry",
+		"voucher_type",
+		"options",
+		"\n".join(options + missing),
+		"Text",
+		validate_fields_for_doctype=False,
+	)
+	frappe.clear_cache(doctype="Journal Entry")
