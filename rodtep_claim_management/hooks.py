@@ -214,3 +214,14 @@ fixtures = [
         "filters":[["name","in",['Sales Invoice Item-fob_value','Sales Invoice Item-meis_rate','Sales Invoice Item-meis_value','Journal Entry-voucher_type','Company-meis_receivable_account','Company-meis_income_account','Sales Invoice-total_fob_value','Sales Invoice-total_meis','Sales Invoice-meis_jv','Sales Invoice-duty_drawback_','Sales Invoice-rodtep_jv','Company-meis_cost_center','Sales Invoice Item-fob_value_inr','Sales Invoice-exim','Sales Invoice-total_duty_drawback','Sales Invoice-freight','Sales Invoice-insurance']]]
       },
 ]
+
+
+# Apps screen tile (added Dec 2026, FinByz logo set)
+add_to_apps_screen = [
+	{
+		"name": "rodtep_claim_management",
+		"logo": "/assets/rodtep_claim_management/images/rodtep_claim_management-logo.svg",
+		"title": "Rodtep Claim Management",
+		"route": "/app",
+	}
+]
