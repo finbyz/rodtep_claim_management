@@ -48,7 +48,7 @@ bench --site your-site install-app rodtep_claim_management
 | `version-15` | 15 | 3.10+ |
 | `version-14` | 14 | 3.10+ |
 
-`version-16` carries the current code (app version 16.0.1). `version-14` and `version-15` hold the original June 2023 code.
+`version-16` carries the current code (app version 16.0.2). `version-14` and `version-15` hold the original June 2023 code.
 
 ## Licence
 

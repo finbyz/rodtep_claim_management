@@ -24,7 +24,7 @@ class RodtepClaim(Document):
 		if self.journal_entry_ref:
 			jv = frappe.get_doc("Journal Entry", self.journal_entry_ref)
 			jv.cancel()
-			self.journal_entry_ref = ''
+			self.db_set('journal_entry_ref', '')
 
 def exp_je_data(company):
 	list_of_je = frappe.db.sql("""
@@ -44,9 +44,9 @@ def exp_je_data(company):
 @frappe.whitelist()
 def journal_entry_list(start_date,end_date,company):
 	list_of_je = exp_je_data(company)
-	conditions = ""
+	exclude_condition = ""
 	if list_of_je:
-		conditions = " and je.name NOT IN %(exclude)s "
+		exclude_condition = " and je.name NOT IN %(exclude)s"
 	r_start_date = start_date
 	r_end_date = end_date
 
@@ -58,7 +58,7 @@ def journal_entry_list(start_date,end_date,company):
 		
 	}
 	
-	je_data = frappe.db.sql(f"""
+	je_data = frappe.db.sql("""
 		select je.name as je_no, jea.debit_in_account_currency as debit_amount , je.cheque_date, je.cheque_no, si.shipping_bill_number as shipping_bill_no, c.meis_receivable_account as account,je.company
 
 		from `tabJournal Entry` as je
@@ -71,8 +71,7 @@ def journal_entry_list(start_date,end_date,company):
 		and je.posting_date <= %(r_end_date)s
 		and jea.debit_in_account_currency > 0
 		and je.docstatus < 2 and je.company = %(company)s
-		{conditions}
-	""",args,as_dict=1)
+	""" + exclude_condition, args, as_dict=1)
 	return je_data
 
 def create_jv_on_submit(self,method):

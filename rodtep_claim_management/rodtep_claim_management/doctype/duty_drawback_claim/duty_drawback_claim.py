@@ -19,8 +19,7 @@ class DutyDrawBackClaim(Document):
 			frappe.throw("round of ammount should be less than 20")
 	
 	def on_submit(self):
-		self.total_debit_amount=flt(self.total_debit_amount)-flt(self.round_off_amount)
-		if(round(flt(self.total_debit_amount),4) != round(flt(self.script_amount),4)):
+		if round(get_net_debit_amount(self), 4) != round(flt(self.script_amount), 4):
 			frappe.throw(f"""Total Script Amount and Total Debit Amount should be equal """)
 		
 		if not self.credit_account:
@@ -30,7 +29,7 @@ class DutyDrawBackClaim(Document):
 		if self.journal_entry_ref:
 			jv = frappe.get_doc("Journal Entry", self.journal_entry_ref)
 			jv.cancel()
-			self.journal_entry_ref = ''
+			self.db_set('journal_entry_ref', '')
 
 def exp_je_data(company):
 	list_of_je = frappe.db.sql("""
@@ -50,9 +49,9 @@ def exp_je_data(company):
 @frappe.whitelist()
 def journal_entry_list(start_date,end_date,company):
 	list_of_je = exp_je_data(company)
-	conditions = ""
+	exclude_condition = ""
 	if list_of_je:
-		conditions = " and je.name NOT IN %(exclude)s "
+		exclude_condition = " and je.name NOT IN %(exclude)s"
 	r_start_date = start_date
 	r_end_date = end_date 
 	args = {
@@ -62,7 +61,7 @@ def journal_entry_list(start_date,end_date,company):
 		'exclude': tuple(list_of_je),
 	}
 	
-	je_data = frappe.db.sql(f"""
+	je_data = frappe.db.sql("""
 		select je.name as je_no, jea.debit_in_account_currency as debit_amount , je.cheque_date, je.cheque_no, si.shipping_bill_number as shipping_bill_no, c.duty_drawback_receivable_account as account
 
 		from `tabJournal Entry` as je
@@ -75,12 +74,17 @@ def journal_entry_list(start_date,end_date,company):
 		and je.posting_date <= %(r_end_date)s
 		and jea.debit_in_account_currency > 0
 		and je.docstatus < 2 and je.company = %(company)s
-		{conditions}
-	""",args,as_dict=1)
+	""" + exclude_condition, args, as_dict=1)
 	return je_data
 
+def get_net_debit_amount(doc):
+	"""Total debit less the round-off amount: the amount actually received."""
+	return flt(doc.total_debit_amount) - flt(doc.round_off_amount)
+
+
 def create_jv_on_submit(self,method):
-	if(round(flt(self.total_debit_amount),4) == round(flt(self.script_amount),4)):
+	net_debit_amount = get_net_debit_amount(self)
+	if round(net_debit_amount, 4) == round(flt(self.script_amount), 4):
 		meis_receivable_account = frappe.db.get_value("Company", { "company_name": self.company}, "duty_drawback_receivable_account")
 		meis_income_account = frappe.db.get_value("Company", { "company_name": self.company}, "duty_drawback_income_account")
 		meis_cost_center = frappe.db.get_value("Company", { "company_name": self.company}, "duty_drawback_cost_center")
@@ -108,7 +112,7 @@ def create_jv_on_submit(self,method):
 				})
 			meis_jv.append("accounts", {
 				"account": self.credit_account,
-				"debit_in_account_currency":self.total_debit_amount,
+				"debit_in_account_currency": net_debit_amount,
 			})
 			if self.round_off_amount < 0.0:
 				meis_jv.append("accounts", {
