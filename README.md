@@ -57,7 +57,7 @@ Both branches, and `master`, hold the same code, last changed in June 2023. Ther
 
 ## Licence
 
-MIT. See [license.txt](license.txt).
+GNU General Public License v3. The license.txt file on this branch still says MIT and is being corrected in a separate pull request.
 
 ## Support
 
