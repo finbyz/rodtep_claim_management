@@ -11,7 +11,7 @@ setup(
 	version=version,
 	description="Rodtep Claim Management",
 	author="FinByz",
-	author_email="info@finbyz.com",
+	author_email="info@finbyz.tech",
 	packages=find_packages(),
 	zip_safe=False,
 	include_package_data=True,

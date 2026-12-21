@@ -3,9 +3,14 @@ from . import __version__ as app_version
 app_name = "rodtep_claim_management"
 app_title = "Rodtep Claim Management"
 app_publisher = "FinByz"
-app_description = "Rodtep Claim Management"
-app_email = "info@finbyz.com"
-app_license = "MIT"
+app_description = "Book RoDTEP and duty drawback on export Sales Invoices and close them with RODTEP and Duty Drawback Claims"
+app_email = "info@finbyz.tech"
+app_license = "gpl-3.0"
+
+required_apps = ["erpnext"]
+
+after_install = "rodtep_claim_management.patches.voucher_options.add_voucher_types"
+after_migrate = "rodtep_claim_management.patches.voucher_options.add_voucher_types"
 
 # Includes in <head>
 # ------------------
@@ -211,6 +216,6 @@ doctype_js = {
 fixtures = [
        {
         "dt": "Custom Field", 
-        "filters":[["name","in",['Sales Invoice Item-fob_value','Sales Invoice Item-meis_rate','Sales Invoice Item-meis_value','Journal Entry-voucher_type','Company-meis_receivable_account','Company-meis_income_account','Sales Invoice-total_fob_value','Sales Invoice-total_meis','Sales Invoice-meis_jv','Sales Invoice-duty_drawback_','Sales Invoice-rodtep_jv','Company-meis_cost_center','Sales Invoice Item-fob_value_inr','Sales Invoice-exim','Sales Invoice-total_duty_drawback','Sales Invoice-freight','Sales Invoice-insurance']]]
+        "filters": [["name", "in", ["Company-duty_drawback_cost_center", "Company-duty_drawback_income_account", "Company-duty_drawback_receivable_account", "Company-meis_cost_center", "Company-meis_income_account", "Company-meis_receivable_account", "Sales Invoice Item-duty_drawback_amount", "Sales Invoice Item-duty_drawback_rate", "Sales Invoice Item-exim", "Sales Invoice Item-fob_value", "Sales Invoice Item-fob_value_inr", "Sales Invoice Item-freight", "Sales Invoice Item-insurance", "Sales Invoice Item-meis_rate", "Sales Invoice Item-meis_value", "Sales Invoice-duty_drawback_", "Sales Invoice-freight", "Sales Invoice-insurance", "Sales Invoice-meis_jv", "Sales Invoice-rodtep_jv", "Sales Invoice-total_duty_drawback", "Sales Invoice-total_fob_value", "Sales Invoice-total_meis"]]]
       },
 ]
