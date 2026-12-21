@@ -6,7 +6,7 @@ frappe.ui.form.on('Rodtep Claim', {
 	get_rodtep_entries:function(frm){
 		if (frm.doc.rodtep_details) {
             for (var j = frm.doc.rodtep_details.length - 1; j >= 0; j--) {
-                cur_frm.get_field("rodtep_details").grid.grid_rows[j].remove();
+                frm.get_field("rodtep_details").grid.grid_rows[j].remove();
             }
         }
 		frappe.call({
@@ -20,7 +20,7 @@ frappe.ui.form.on('Rodtep Claim', {
 				if(r.message){
 				r.message.forEach(function(res) {
 					
-					var childTable = cur_frm.add_child("rodtep_details");
+					var childTable = frm.add_child("rodtep_details");
 					childTable.je_no = res['je_no']
 					childTable.shipping_bill_no = res['shipping_bill_no']
 					childTable.account = res['account']
@@ -34,11 +34,11 @@ frappe.ui.form.on('Rodtep Claim', {
 				  
 			}
 			else{
-				cur_frm.doc.rodtep_details = []
+				frm.doc.rodtep_details = []
 
 			}
-				// cur_frm.refresh();
-				cur_frm.refresh_field("rodtep_details")
+				// frm.refresh();
+				frm.refresh_field("rodtep_details")
 					
 				
 			}

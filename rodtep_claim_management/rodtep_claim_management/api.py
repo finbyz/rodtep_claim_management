@@ -1,10 +1,9 @@
 import frappe
+from frappe import _
 
-@frappe.whitelist()
 def si_on_submit(self, method):
 	create_jv(self)
 	
-@frappe.whitelist()
 def si_on_cancel(self, method):
 	cancel_jv(self, method)
 
@@ -83,11 +82,11 @@ def create_jv(self):
 				else:
 					self.db_set('rodtep_jv',meis_jv.name)
 def cancel_jv(self, method):
-	if self.duty_drawback_:
+	if self.get('duty_drawback_'):
 		jv = frappe.get_doc("Journal Entry", self.duty_drawback_)
 		jv.cancel()
-		self.duty_drawback_ = ''
+		self.db_set('duty_drawback_', '')
 	if self.get('rodtep_jv'):
 		jv = frappe.get_doc("Journal Entry", self.rodtep_jv)
 		jv.cancel()
-		self.rodtep_jv = ''
+		self.db_set('rodtep_jv', '')
